@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DT Wargames | Catálogo Oficial & Cotizador</title>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --surface: rgba(15, 17, 26, 0.84);
+      --surface-2: rgba(24, 28, 40, 0.92);
+      --accent: #ff6a00;
+      --accent-soft: rgba(255, 106, 0, 0.22);
+      --text: #f3f5f8;
+      --muted: #cbd2df;
+      --border: rgba(255, 255, 255, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    .bg-img {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 0;
+      pointer-events: none;
+      display: none;
+    }
+    .bg-scrim {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(8, 9, 14, 0.36) 0%, rgba(9, 11, 17, 0.54) 55%, rgba(9, 11, 17, 0.74) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .page-overlay {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      background: transparent;
+    }
+
+    header {
+      background: rgba(10, 12, 18, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+    .brand-logo {
+      height: 54px;
+      width: auto;
+      max-width: 165px;
+      object-fit: contain;
+      display: none;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: #0b0c10;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.6px;
+      font-size: 14px;
+    }
+    .brand h1 { font-size: 18px; letter-spacing: 0.4px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .btn {
+      background: var(--accent);
+      color: #0b0c10;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(255, 106, 0, 0.25);
+    }
+    .btn.has-items {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22), 0 6px 18px rgba(255, 106, 0, 0.42);
+    }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
+
+    .hub-hero {
+      text-align: center;
+      padding: 14px 12px 24px;
+    }
+    .hub-logo {
+      max-height: 128px;
+      max-width: 290px;
+      width: auto;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: none;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.75));
+    }
+    .hub-hero h2 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.9);
+    }
+    .hub-hero p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+    }
+
+    .featured-wrap {
+      max-width: 720px;
+      margin: 0 auto 24px;
+    }
+    .featured-card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      background: rgba(15, 17, 26, 0.72);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 26px 28px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      min-height: 132px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .featured-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(10, 12, 18, 0.72) 0%, rgba(15, 17, 26, 0.30) 60%, rgba(10, 12, 18, 0.72) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .featured-card > *:not(.card-bg-img) { position: relative; z-index: 2; }
+    .featured-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(255, 106, 0, 0.28);
+    }
+    .featured-tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #0b0c10;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .featured-title { font-size: 24px; font-weight: 900; letter-spacing: 0.4px; text-shadow: 0 2px 8px rgba(0,0,0,0.95); }
+    .featured-sub { font-size: 13px; color: var(--muted); margin-top: 4px; text-shadow: 0 2px 8px rgba(0,0,0,0.95); }
+    .featured-cta {
+      background: var(--accent);
+      color: #0b0c10;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .secondary-title {
+      text-align: center;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+    }
+    .secondary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .sec-game-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(15, 17, 26, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 18px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 118px;
+      justify-content: flex-end;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .sec-game-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(12, 14, 22, 0.15) 0%, rgba(10, 12, 18, 0.78) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .sec-game-card > *:not(.card-bg-img) { position: relative; z-index: 2; }
+    .sec-game-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .sec-game-name { font-size: 16px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.95); }
+    .sec-game-count { font-size: 12px; color: var(--muted); text-shadow: 0 2px 8px rgba(0,0,0,0.95); }
+
+    .catalog-view { display: none; }
+    .catalog-topbar {
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .catalog-topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .catalog-game-title { font-size: 18px; font-weight: 800; color: var(--accent); }
+
+    .step-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+    }
+
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .group-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(15, 17, 26, 0.74);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .group-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(12, 14, 22, 0.52) 0%, rgba(18, 21, 32, 0.78) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .group-card > *:not(.card-bg-img) { position: relative; z-index: 2; }
+    .group-card:hover, .group-card.active {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .group-card.active {
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .group-name { font-size: 15px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.95); }
+    .group-meta { font-size: 12px; color: var(--muted); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+
+    .factions-panel {
+      display: none;
+      margin-bottom: 18px;
+    }
+    .factions-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .fac-chip {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 10px;
+      min-height: 58px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .fac-chip::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(10, 12, 18, 0.78) 0%, rgba(15, 17, 26, 0.56) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .fac-chip > *:not(.card-bg-img) { position: relative; z-index: 2; text-shadow: 0 1px 4px rgba(0,0,0,0.95); }
+    .fac-chip:hover { border-color: var(--accent); }
+    .fac-chip.active { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+    .fac-count { font-size: 11px; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-img {
+      height: 170px;
+      background: rgba(10, 12, 18, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .card-img img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 6px; }
+    .placeholder-dt {
+      text-align: center;
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 14px;
+    }
+    .placeholder-dt img {
+      height: 54px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 6px;
+      opacity: 0.92;
+    }
+    .placeholder-dt span { display: block; color: var(--muted); font-size: 11px; font-weight: 500; margin-top: 4px; }
+
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 5px; text-transform: uppercase; }
+    .b-game { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+    .b-sl { background: rgba(30, 166, 83, 0.24); color: #5ce08d; }
+    .b-oo { background: rgba(255, 106, 0, 0.24); color: #ff984d; }
+    .b-reg { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+
+    .card-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
+    .card-meta { font-size: 11px; color: var(--muted); }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .price { font-size: 16px; font-weight: 800; color: var(--accent); }
+    .price small { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
+
+    .more-wrap {
+      grid-column: 1 / -1;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #14161f;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .empty-msg {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 8px 12px; gap: 8px; }
+      .brand { gap: 8px; }
+      .brand-logo { height: 36px; max-width: 96px; }
+      .brand-badge { padding: 5px 8px; font-size: 11px; }
+      .brand h1 { font-size: 15px; }
+      .brand p { font-size: 11px; }
+      .controls { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+      #buscador { width: 100%; min-width: 0; padding: 8px 10px; font-size: 13px; }
+      #btnAbrirCot { padding: 8px 11px; font-size: 12px; white-space: nowrap; }
+      .container { padding: 14px 12px 56px; }
+      .featured-card { padding: 18px 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
+      .featured-title { font-size: 20px; }
+      .secondary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <img id="bgImg" class="bg-img" alt="" aria-hidden="true" />
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="page-overlay">
+    <header>
+      <div class="brand" id="btnInicioBrand" title="Volver al inicio">
+        <img id="logoHeaderImg" class="brand-logo" alt="DT Wargames" />
+        <div id="logoFallbackBadge" class="brand-badge">DT WARGAMES</div>
+        <div>
+          <h1>DT WARGAMES</h1>
+          <p id="subtituloEstado">Conectando con catálogo...</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="buscador" placeholder="Buscar unidad, facción o SKU..." />
+        <button type="button" class="btn" id="btnAbrirCot">Cotización (<span id="contadorCarrito">0</span>) • <span id="subtotalHeaderGtq">Q0.00</span></button>
+      </div>
+    </header>
+
+    <div class="container">
+      <section id="vistaPortada">
+        <div class="hub-hero">
+          <img id="logoHubImg" class="hub-logo" alt="DT Wargames" />
+          <h2>Selecciona tu Sistema de Juego</h2>
+          <p>Elige un juego, luego su grupo y después la facción que deseas ver</p>
+        </div>
+
+        <div class="featured-wrap" id="contenedorJuegoPrincipal"></div>
+
+        <div class="secondary-title">Otros Sistemas y Juegos</div>
+        <div class="secondary-grid" id="contenedorJuegosSecundarios"></div>
+      </section>
+
+      <section id="vistaCatalogo" class="catalog-view">
+        <div class="catalog-topbar">
+          <div class="catalog-topbar-left">
+            <button type="button" class="btn-ghost" id="btnVolverJuegos">← Juegos</button>
+            <button type="button" class="btn-ghost" id="btnVolverGrupos" style="display:none;">← Grupos</button>
+            <span class="catalog-game-title" id="tituloJuegoActual">Warhammer 40,000</span>
+            <span class="card-meta" id="resumenConteos"></span>
+          </div>
+          <select id="filtroDisp">
+            <option value="TODOS">Todo el catálogo</option>
+            <option value="STOCKLIST">Solo Stocklist (Tienda)</option>
+            <option value="ONLINE_ONLY">Solo Online Only</option>
+            <option value="REGULAR">Catálogo Regular</option>
+          </select>
+          <select id="ordenarPor" title="Ordenar artículos">
+            <option value="STOCKLIST_FIRST">Orden: Stocklist primero</option>
+            <option value="PRECIO_DESC">Precio: Mayor a menor</option>
+            <option value="PRECIO_ASC">Precio: Menor a mayor</option>
+            <option value="ALFA_ASC">Alfabético (A – Z)</option>
+            <option value="ALFA_DESC">Alfabético (Z – A)</option>
+          </select>
+        </div>
+
+        <div class="step-hint" id="indicadorPaso">Paso 1: Selecciona un grupo o apartado</div>
+        <div class="groups-grid" id="listaGrupos"></div>
+
+        <div class="factions-panel" id="panelFacciones">
+          <div class="factions-row" id="listaFacciones"></div>
+        </div>
+
+        <div class="grid" id="grillaProductos"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modalCot">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3>Resumen de Cotización</h3>
+        <button type="button" class="btn-ghost" id="btnCerrarCot">Cerrar</button>
+      </div>
+      <div id="itemsCarrito"></div>
+      <div style="margin-top:14px; display:grid; gap:10px;">
+        <input type="text" id="cliNombre" placeholder="Nombre del cliente" />
+        <input type="text" id="cliWhatsapp" placeholder="WhatsApp del cliente (opcional)" />
+        <input type="text" id="cliNotas" placeholder="Notas o comentarios (opcional)" />
+        <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="cliCorreo" checked /> Enviar copia por correo a DT Wargames
+        </label>
+        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; padding-top:6px;">
+          <span>Total Estimado:</span>
+          <span style="color:var(--accent);" id="totalGtqModal">Q0.00</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn" style="flex:1;" id="btnEnviarWa">Enviar por WhatsApp</button>
+          <button type="button" class="btn-ghost" id="btnGuardarHist">Guardar en Historial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("error", function(ev) {
+      try {
+        var sub = document.getElementById("subtituloEstado");
+        if (sub && sub.textContent.indexOf("Conectando") !== -1) {
+          sub.textContent = "Aviso en interfaz: " + (ev && ev.message ? ev.message : "Error de carga");
+        }
+      } catch (e) {}
+    });
+
+    var API_URL = "https://script.google.com/macros/s/AKfycbxP_hKzcPOp3KGJBS0pbfNj4i2AnGZPCmdyRbVb-ztYMGUX7OcXYslSeyX-ulK-phebnA/exec";
+
+    function tieneApiConfigurada() {
+      return Boolean(API_URL && API_URL.indexOf("https://script.google.com/macros/s/") === 0 && API_URL.indexOf("/exec") !== -1);
+    }
+
+    function llamarApiGet(paramsObj, onSuccess, onError) {
+      if (!tieneApiConfigurada()) {
+        if (onError) onError("Configura API_URL con tu enlace /exec de Google Apps Script.");
+        return;
+      }
+      var query = [];
+      if (paramsObj) {
+        Object.keys(paramsObj).forEach(function(k) {
+          query.push(encodeURIComponent(k) + "=" + encodeURIComponent(paramsObj[k]));
+        });
+      }
+      var url = API_URL + (query.length ? ("?" + query.join("&")) : "");
+      fetch(url, { method: "GET", redirect: "follow" })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          return resp.json();
+        })
+        .then(function(data) {
+          if (data && data.ok === false) {
+            if (onError) onError(data.error || "Error en API");
+            return;
+          }
+          if (onSuccess) onSuccess(data);
+        })
+        .catch(function(err) {
+          if (onError) onError(err && err.message ? err.message : String(err));
+        });
+    }
+
+    function llamarApiPost(payloadObj, onSuccess, onError) {
+      if (!tieneApiConfigurada()) {
+        if (onError) onError("Configura API_URL con tu enlace /exec de Google Apps Script.");
+        return;
+      }
+      fetch(API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payloadObj || {})
+      })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          return resp.json();
+        })
+        .then(function(data) {
+          if (data && data.ok === false) {
+            if (onError) onError(data.error || "Error al guardar");
+            return;
+          }
+          if (onSuccess) onSuccess(data);
+        })
+        .catch(function(err) {
+          if (onError) onError(err && err.message ? err.message : String(err));
+        });
+    }
+
+    var JUEGO_PRINCIPAL = "Warhammer 40,000";
+    var ESTADO = {
+      whatsapp: "50257458136",
+      logoUrl: "",
+      fondoInicioUrl: "",
+      fondoUrl: "",
+      fondosApartados: {},
+      cacheFondos: {},
+      vista: "PORTADA",
+      juegoActivo: "Warhammer 40,000",
+      grupoActivo: null,
+      faccionActiva: null,
+      limiteVisible: 180,
+      orden: "STOCKLIST_FIRST",
+      juegos: [],
+      catalogo: [],
+      carrito: {}
+    };
+
+    function normalizarClaveCliente(txt) {
+      return String(txt || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    function normalizarApartadosCambios(it) {
+      if (!it) return it;
+      var juego = String(it.juego || "");
+      var grupo = String(it.grupo || "General");
+      var faccion = String(it.faccion || "General");
+      if (normalizarClaveCliente(faccion) === "cities of sigmar") {
+        faccion = "Cities of Sigmar";
+        it.faccion = faccion;
+      }
+      var nombre = String(it.nombre || "");
+      var jLow = juego.toLowerCase();
+      var gLow = grupo.toLowerCase();
+      var nLow = nombre.toLowerCase();
+
+      if (jLow.indexOf("age of sigmar") !== -1 || jLow === "aos") {
+        if (gLow.indexOf("cajas inicio") !== -1 || gLow.indexOf("spearhead") !== -1) {
+          if (nLow.indexOf("seraphon") !== -1 && nLow.indexOf("spearhead") !== -1) {
+            it._ocultarEnGrupoInicio = true;
+          } else {
+            it.faccion = "Caja de Inicio";
+          }
+        }
+      }
+
+      if (jLow.indexOf("kill team") !== -1 || jLow === "killteam") {
+        if (gLow.indexOf("rule") !== -1 || gLow.indexOf("regla") !== -1) {
+          it.grupo = "Rules";
+          it.faccion = "Rules";
+        }
+      }
+
+      if (gLow.indexOf("herramientas") !== -1 || gLow.indexOf("accesor") !== -1) {
+        it.grupo = "Herramientas / Accesorios";
+        it.faccion = "Herramientas / Accesorios";
+      }
+
+      if (jLow.indexOf("necromunda") !== -1) {
+        if (gLow === "todo" || gLow.indexOf("gang") !== -1) {
+          it.grupo = "Gangs";
+          if (gLow === "todo") {
+            it.faccion = "Gangs";
+          }
+        }
+      }
+
+      return it;
+    }
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function limpiarNodo(node) {
+      while (node.firstChild) {
+        node.removeChild(node.firstChild);
+      }
+    }
+
+    function obtenerFondoApartado(juego, grupo, faccion) {
+      var map = ESTADO.fondosApartados || {};
+      var claves = [];
+      if (faccion) {
+        var fNorm = normalizarClaveCliente(faccion);
+        claves.push(
+          "faccion:" + juego + ":" + faccion,
+          "faccion:" + faccion,
+          faccion,
+          faccion.toLowerCase(),
+          fNorm
+        );
+      }
+      if (grupo) {
+        var gLow = grupo.toLowerCase();
+        var gNorm = normalizarClaveCliente(grupo);
+        claves.push(
+          "grupo:" + juego + ":" + grupo,
+          "grupo:" + grupo,
+          grupo,
+          gLow,
+          gNorm
+        );
+      }
+      if (juego) {
+        var jNorm = normalizarClaveCliente(juego);
+        claves.push("juego:" + juego, juego, juego.toLowerCase(), jNorm);
+      }
+      for (var i = 0; i < claves.length; i++) {
+        if (map[claves[i]]) return map[claves[i]];
+      }
+      return ESTADO.fondoInicioUrl || ESTADO.fondoUrl || "";
+    }
+
+    function cargarFondoBajoDemanda(clave, onListo) {
+      if (!clave) return;
+      if (ESTADO.cacheFondos[clave]) {
+        if (onListo) onListo(ESTADO.cacheFondos[clave]);
+        return;
+      }
+      llamarApiGet({ action: "fondo", clave: clave }, function(res) {
+        var uri = res && res.uri ? res.uri : "";
+        if (uri) {
+          ESTADO.cacheFondos[clave] = uri;
+          if (onListo) onListo(uri);
+        }
+      }, function() {});
+    }
+
+    function crearImagenFondoCard(url, opacidad, claveFondo) {
+      var targetOpacity = opacidad !== undefined ? String(opacidad) : "0.62";
+      var img = el("img", "card-bg-img");
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.addEventListener("load", function() {
+        img.style.opacity = targetOpacity;
+      });
+      img.addEventListener("error", function() {
+        if (claveFondo && !img.dataset.reintentado) {
+          img.dataset.reintentado = "1";
+          cargarFondoBajoDemanda(claveFondo, function(uri) {
+            if (uri && img.parentNode) img.src = uri;
+          });
+        } else if (img.parentNode) {
+          img.parentNode.removeChild(img);
+        }
+      });
+      if (url) {
+        img.src = url;
+      } else if (claveFondo) {
+        cargarFondoBajoDemanda(claveFondo, function(uri) {
+          if (uri && img.parentNode) img.src = uri;
+        });
+      }
+      return img;
+    }
+
+    function ajustarEspacioHeader() {
+      var hdr = document.querySelector("header");
+      var overlay = document.querySelector(".page-overlay");
+      if (hdr && overlay) {
+        overlay.style.paddingTop = hdr.offsetHeight + "px";
+      }
+    }
+
+    function init() {
+      ajustarEspacioHeader();
+      window.addEventListener("resize", ajustarEspacioHeader);
+      document.getElementById("btnInicioBrand").addEventListener("click", volverPortada);
+      document.getElementById("btnVolverJuegos").addEventListener("click", volverPortada);
+      document.getElementById("btnVolverGrupos").addEventListener("click", function() {
+        ESTADO.grupoActivo = null;
+        ESTADO.faccionActiva = null;
+        ESTADO.limiteVisible = 180;
+        actualizarNavegacionCatalogo();
+      });
+      document.getElementById("buscador").addEventListener("input", onBuscarInput);
+      document.getElementById("filtroDisp").addEventListener("change", function() {
+        ESTADO.limiteVisible = 180;
+        actualizarNavegacionCatalogo();
+      });
+      document.getElementById("ordenarPor").addEventListener("change", function() {
+        ESTADO.orden = document.getElementById("ordenarPor").value || "STOCKLIST_FIRST";
+        ESTADO.limiteVisible = 180;
+        renderizar();
+      });
+      document.getElementById("btnAbrirCot").addEventListener("click", abrirCotizacion);
+      document.getElementById("btnCerrarCot").addEventListener("click", cerrarCotizacion);
+      document.getElementById("btnEnviarWa").addEventListener("click", enviarWhatsApp);
+      document.getElementById("btnGuardarHist").addEventListener("click", guardarHistorialSheet);
+
+      if (tieneApiConfigurada()) {
+        llamarApiGet({ action: "catalogo" }, onDatosCargados, onErrorCarga);
+      } else {
+        document.getElementById("subtituloEstado").textContent = "Configura API_URL en index.html con tu URL /exec de Apps Script.";
+      }
+    }
+
+    function aplicarFondoPantalla(urlFondo, claveFondo) {
+      var bgImg = document.getElementById("bgImg");
+      if (!bgImg) return;
+      var destino = urlFondo || ESTADO.fondoInicioUrl || ESTADO.fondoUrl || "";
+      if (destino) {
+        bgImg.onload = function() {
+          bgImg.style.display = "block";
+        };
+        bgImg.onerror = function() {
+          if (claveFondo && !bgImg.dataset.reintentado) {
+            bgImg.dataset.reintentado = "1";
+            cargarFondoBajoDemanda(claveFondo, function(uri) {
+              if (uri) {
+                bgImg.src = uri;
+                bgImg.style.display = "block";
+              } else if (ESTADO.fondoInicioUrl && bgImg.src !== ESTADO.fondoInicioUrl) {
+                bgImg.src = ESTADO.fondoInicioUrl;
+                bgImg.style.display = "block";
+              }
+            });
+          } else if (ESTADO.fondoInicioUrl && bgImg.src !== ESTADO.fondoInicioUrl) {
+            bgImg.dataset.reintentado = "1";
+            bgImg.src = ESTADO.fondoInicioUrl;
+            bgImg.style.display = "block";
+          } else {
+            bgImg.style.display = "none";
+          }
+        };
+        bgImg.dataset.reintentado = "";
+        bgImg.src = destino;
+        bgImg.style.display = "block";
+      } else {
+        cargarFondoBajoDemanda(claveFondo || "inicio", function(uri) {
+          if (uri) {
+            bgImg.src = uri;
+            bgImg.style.display = "block";
+          }
+        });
+      }
+    }
+
+    function aplicarBranding(fondoPantalla, claveFondo) {
+      aplicarFondoPantalla(fondoPantalla, claveFondo);
+      if (ESTADO.logoUrl) {
+        var logoHeader = document.getElementById("logoHeaderImg");
+        var badgeHeader = document.getElementById("logoFallbackBadge");
+        logoHeader.src = ESTADO.logoUrl;
+        logoHeader.style.display = "block";
+        badgeHeader.style.display = "none";
+
+        var logoHub = document.getElementById("logoHubImg");
+        logoHub.src = ESTADO.logoUrl;
+        logoHub.style.display = "block";
+      }
+    }
+
+    function onDatosCargados(data) {
+      try {
+      if (!data || !data.catalogo) {
+        onErrorCarga("No se encontraron filas en las pestañas del catálogo.");
+        return;
+      }
+      ESTADO.whatsapp = data.whatsapp || "50257458136";
+      ESTADO.logoUrl = data.logoUrl || "";
+      ESTADO.fondoInicioUrl = data.fondoInicioUrl || data.fondoUrl || "";
+      ESTADO.fondoUrl = data.fondoUrl || "";
+      ESTADO.fondosApartados = data.fondosApartados || {};
+      var rawCat = data.catalogo || [];
+      var prepCat = [];
+      for (var cIdx = 0; cIdx < rawCat.length; cIdx++) {
+        prepCat.push(normalizarApartadosCambios(rawCat[cIdx]));
+      }
+      ESTADO.juegos = data.juegos || [];
+      ESTADO.catalogo = deduplicarLista(prepCat);
+
+      aplicarBranding(ESTADO.fondoInicioUrl, "inicio");
+
+      document.getElementById("subtituloEstado").textContent =
+        ESTADO.catalogo.length + " artículos disponibles • " + (data.totalStocklist || 0) + " en Stocklist de tienda";
+
+      renderPortadaJuegos();
+      ajustarEspacioHeader();
+      } catch (errCarga) {
+        onErrorCarga(errCarga && errCarga.message ? errCarga.message : String(errCarga));
+      }
+    }
+
+    function onErrorCarga(err) {
+      document.getElementById("subtituloEstado").textContent = "Error al leer datos: " + err;
+    }
+
+    function abrirJuego(nombreJuego) {
+      ESTADO.vista = "CATALOGO";
+      ESTADO.juegoActivo = nombreJuego;
+      ESTADO.grupoActivo = null;
+      ESTADO.faccionActiva = null;
+      ESTADO.limiteVisible = 180;
+      document.getElementById("vistaPortada").style.display = "none";
+      document.getElementById("vistaCatalogo").style.display = "block";
+      document.getElementById("tituloJuegoActual").textContent =
+        nombreJuego === "TODOS" ? "Todos los Juegos" : nombreJuego;
+
+      var fondoJuego = nombreJuego !== "TODOS" ? obtenerFondoApartado(nombreJuego, "") : ESTADO.fondoInicioUrl;
+      aplicarBranding(fondoJuego, nombreJuego !== "TODOS" ? ("juego:" + nombreJuego) : "inicio");
+
+      actualizarNavegacionCatalogo();
+    }
+
+    function volverPortada() {
+      ESTADO.vista = "PORTADA";
+      ESTADO.grupoActivo = null;
+      ESTADO.faccionActiva = null;
+      ESTADO.limiteVisible = 180;
+      document.getElementById("buscador").value = "";
+      document.getElementById("filtroDisp").value = "TODOS";
+      document.getElementById("ordenarPor").value = "STOCKLIST_FIRST";
+      ESTADO.orden = "STOCKLIST_FIRST";
+      document.getElementById("vistaCatalogo").style.display = "none";
+      document.getElementById("vistaPortada").style.display = "block";
+      aplicarBranding(ESTADO.fondoInicioUrl, "inicio");
+    }
+
+    function onBuscarInput() {
+      var q = String(document.getElementById("buscador").value || "").trim();
+      if (q && ESTADO.vista === "PORTADA") {
+        ESTADO.vista = "CATALOGO";
+        ESTADO.juegoActivo = "TODOS";
+        document.getElementById("vistaPortada").style.display = "none";
+        document.getElementById("vistaCatalogo").style.display = "block";
+        document.getElementById("tituloJuegoActual").textContent = "Resultados de Búsqueda";
+        aplicarBranding(ESTADO.fondoInicioUrl, "inicio");
+      }
+      if (ESTADO.vista === "CATALOGO") {
+        ESTADO.limiteVisible = 180;
+        actualizarNavegacionCatalogo();
+      }
+    }
+
+    function renderPortadaJuegos() {
+      var contPrincipal = document.getElementById("contenedorJuegoPrincipal");
+      var contSecundarios = document.getElementById("contenedorJuegosSecundarios");
+      limpiarNodo(contPrincipal);
+      limpiarNodo(contSecundarios);
+
+      var juego40k = null;
+      var otros = [];
+
+      for (var i = 0; i < ESTADO.juegos.length; i++) {
+        if (ESTADO.juegos[i].nombre === JUEGO_PRINCIPAL) {
+          juego40k = ESTADO.juegos[i];
+        } else {
+          otros.push(ESTADO.juegos[i]);
+        }
+      }
+
+      if (!juego40k) {
+        juego40k = { nombre: JUEGO_PRINCIPAL, total: 0, stocklist: 0, esPrincipal: true };
+      }
+
+      var btnMain = el("button", "featured-card");
+      btnMain.type = "button";
+      var bg40k = obtenerFondoApartado(juego40k.nombre, "");
+      var img40k = crearImagenFondoCard(bg40k, 0.65, "juego:" + juego40k.nombre);
+      if (img40k) btnMain.appendChild(img40k);
+
+      var infoLeft = el("div");
+      infoLeft.appendChild(el("span", "featured-tag", "Juego Principal"));
+      infoLeft.appendChild(el("div", "featured-title", juego40k.nombre));
+      var sub40k = juego40k.total > 0
+        ? (juego40k.total + " kits disponibles • " + juego40k.stocklist + " en Stocklist de tienda")
+        : "Explorar grupos y facciones";
+      infoLeft.appendChild(el("div", "featured-sub", sub40k));
+
+      btnMain.appendChild(infoLeft);
+      btnMain.appendChild(el("span", "featured-cta", "Ver Grupos 40K →"));
+      btnMain.addEventListener("click", function() {
+        abrirJuego(JUEGO_PRINCIPAL);
+      });
+      contPrincipal.appendChild(btnMain);
+
+      for (var j = 0; j < otros.length; j++) {
+        (function(g) {
+          var card = el("button", "sec-game-card");
+          card.type = "button";
+          var bgSec = obtenerFondoApartado(g.nombre, "");
+          var imgSec = crearImagenFondoCard(bgSec, 0.68, "juego:" + g.nombre);
+          if (imgSec) card.appendChild(imgSec);
+
+          card.appendChild(el("div", "sec-game-name", g.nombre));
+          var subTxt = g.total > 0
+            ? (g.total + " kits" + (g.stocklist > 0 ? " • " + g.stocklist + " en tienda" : ""))
+            : "Próximamente";
+          card.appendChild(el("div", "sec-game-count", subTxt));
+          card.addEventListener("click", function() {
+            abrirJuego(g.nombre);
+          });
+          contSecundarios.appendChild(card);
+        })(otros[j]);
+      }
+    }
+
+    function obtenerItemsBaseJuego() {
+      var disp = document.getElementById("filtroDisp").value;
+      var base = [];
+      for (var i = 0; i < ESTADO.catalogo.length; i++) {
+        var it = ESTADO.catalogo[i];
+        if (ESTADO.juegoActivo !== "TODOS" && it.juego !== ESTADO.juegoActivo) continue;
+        if (it._ocultarEnGrupoInicio) continue;
+        var dLow = String(it.disp || "").toLowerCase();
+        if (disp === "STOCKLIST" && !it.esStocklist) continue;
+        if (disp === "ONLINE_ONLY" && dLow.indexOf("online") === -1) continue;
+        if (disp === "REGULAR" && (it.esStocklist || dLow.indexOf("online") !== -1)) continue;
+        base.push(it);
+      }
+      return base;
+    }
+
+    function tierDisponibilidad(it) {
+      if (it && it.esStocklist) return 1;
+      var dLow = String((it && it.disp) || "").toLowerCase();
+      if (dLow.indexOf("online") !== -1) return 3;
+      return 2;
+    }
+
+    function ordenarItems(lista) {
+      var modo = ESTADO.orden || "STOCKLIST_FIRST";
+      var copia = lista.slice();
+      copia.sort(function(a, b) {
+        var pa = Number(a.gtq || 0);
+        var pb = Number(b.gtq || 0);
+        var na = String(a.nombre || "");
+        var nb = String(b.nombre || "");
+
+        if (modo === "PRECIO_DESC") {
+          if (pb !== pa) return pb - pa;
+          var sa = a.esStocklist ? 0 : 1;
+          var sb = b.esStocklist ? 0 : 1;
+          if (sa !== sb) return sa - sb;
+          return na.localeCompare(nb);
+        }
+        if (modo === "PRECIO_ASC") {
+          if (pa !== pb) return pa - pb;
+          var sa2 = a.esStocklist ? 0 : 1;
+          var sb2 = b.esStocklist ? 0 : 1;
+          if (sa2 !== sb2) return sa2 - sb2;
+          return na.localeCompare(nb);
+        }
+        if (modo === "ALFA_ASC") {
+          return na.localeCompare(nb);
+        }
+        if (modo === "ALFA_DESC") {
+          return nb.localeCompare(na);
+        }
+
+        var ta = tierDisponibilidad(a);
+        var tb = tierDisponibilidad(b);
+        if (ta !== tb) return ta - tb;
+        return na.localeCompare(nb);
+      });
+      return copia;
+    }
+
+    function prioridadGrupo(nombreGrupo) {
+      var g = String(nombreGrupo || "").toLowerCase();
+      if (
+        g.indexOf("grand alliance") !== -1 ||
+        g.indexOf("imperium") !== -1 ||
+        g.indexOf("chaos") !== -1 ||
+        g.indexOf("xenos") !== -1 ||
+        g.indexOf("space marines") !== -1 ||
+        g.indexOf("faccion") !== -1 ||
+        g.indexOf("facción") !== -1 ||
+        g.indexOf("armies") !== -1 ||
+        g.indexOf("ejercito") !== -1 ||
+        g.indexOf("ejército") !== -1 ||
+        g.indexOf("teams") !== -1 ||
+        g.indexOf("gangs") !== -1 ||
+        g.indexOf("kill teams") !== -1
+      ) {
+        return 1;
+      }
+      if (
+        g.indexOf("escenograf") !== -1 ||
+        g.indexOf("terrain") !== -1 ||
+        g.indexOf("accesor") !== -1 ||
+        g.indexOf("pintura") !== -1 ||
+        g.indexOf("paint") !== -1 ||
+        g.indexOf("libro") !== -1 ||
+        g.indexOf("book") !== -1 ||
+        g.indexOf("regla") !== -1 ||
+        g.indexOf("dado") !== -1 ||
+        g.indexOf("dice") !== -1 ||
+        g.indexOf("otro") !== -1 ||
+        g.indexOf("other") !== -1 ||
+        g.indexOf("general") !== -1 ||
+        g.indexOf("unidades / kits") !== -1
+      ) {
+        return 3;
+      }
+      return 2;
+    }
+
+    function obtenerGruposUnicos(base) {
+      var mapa = {};
+      for (var i = 0; i < base.length; i++) {
+        var g = base[i].grupo || "General";
+        if (!mapa[g]) mapa[g] = { nombre: g, total: 0, stocklist: 0, facciones: {} };
+        mapa[g].total++;
+        if (base[i].esStocklist) mapa[g].stocklist++;
+        mapa[g].facciones[base[i].faccion] = true;
+      }
+      return Object.keys(mapa).sort(function(a, b) {
+        var pa = prioridadGrupo(a);
+        var pb = prioridadGrupo(b);
+        if (pa !== pb) return pa - pb;
+        return a.localeCompare(b);
+      }).map(function(k) {
+        return mapa[k];
+      });
+    }
+
+    function obtenerFaccionesDeGrupo(base, grupoNombre) {
+      var mapa = {};
+      for (var i = 0; i < base.length; i++) {
+        if (base[i].grupo !== grupoNombre) continue;
+        var fRaw = String(base[i].faccion || "General").trim() || "General";
+        var fKey = normalizarClaveCliente(fRaw) || fRaw.toLowerCase();
+        if (!mapa[fKey]) {
+          mapa[fKey] = { nombre: fRaw, total: 0, stocklist: 0 };
+        } else if (mapa[fKey].nombre !== fRaw && fRaw.indexOf(" Of ") === -1) {
+          mapa[fKey].nombre = fRaw;
+        }
+        mapa[fKey].total++;
+        if (base[i].esStocklist) mapa[fKey].stocklist++;
+      }
+      return Object.keys(mapa).sort(function(a, b) {
+        return mapa[a].nombre.localeCompare(mapa[b].nombre);
+      }).map(function(k) {
+        return mapa[k];
+      });
+    }
+
+    function actualizarNavegacionCatalogo() {
+      var q = String(document.getElementById("buscador").value || "").trim().toLowerCase();
+      var btnVolverGrupos = document.getElementById("btnVolverGrupos");
+      var indicador = document.getElementById("indicadorPaso");
+      var contGrupos = document.getElementById("listaGrupos");
+      var panelFac = document.getElementById("panelFacciones");
+      var grid = document.getElementById("grillaProductos");
+
+      if (q) {
+        btnVolverGrupos.style.display = "none";
+        indicador.textContent = "Resultados de búsqueda";
+        limpiarNodo(contGrupos);
+        panelFac.style.display = "none";
+        renderizar();
+        return;
+      }
+
+      var base = obtenerItemsBaseJuego();
+      if (!base.length) {
+        btnVolverGrupos.style.display = "none";
+        indicador.textContent = "Sin artículos para este filtro";
+        limpiarNodo(contGrupos);
+        panelFac.style.display = "none";
+        renderizar();
+        return;
+      }
+
+      var grupos = obtenerGruposUnicos(base);
+
+      if (!ESTADO.grupoActivo && grupos.length === 1) {
+        ESTADO.grupoActivo = grupos[0].nombre;
+      }
+
+      if (!ESTADO.grupoActivo) {
+        btnVolverGrupos.style.display = "none";
+        indicador.textContent = "Paso 1: Elige un grupo para desplegar sus facciones";
+        panelFac.style.display = "none";
+        limpiarNodo(grid);
+        renderGrupos(grupos);
+        document.getElementById("resumenConteos").textContent = base.length + " artículos";
+        return;
+      }
+
+      var facciones = obtenerFaccionesDeGrupo(base, ESTADO.grupoActivo);
+      var mostrarBotonesGrupo = grupos.length > 1;
+
+      if (!ESTADO.faccionActiva && facciones.length === 1) {
+        ESTADO.faccionActiva = facciones[0].nombre;
+      }
+
+      btnVolverGrupos.style.display = mostrarBotonesGrupo ? "inline-block" : "none";
+      limpiarNodo(contGrupos);
+
+      if (facciones.length > 1) {
+        panelFac.style.display = "block";
+        renderFaccionesDelGrupo(facciones);
+      } else {
+        panelFac.style.display = "none";
+      }
+
+      if (!ESTADO.faccionActiva) {
+        indicador.textContent = ESTADO.grupoActivo + " — Paso 2: Elige una facción para ver sus kits";
+        limpiarNodo(grid);
+        var enGrupo = base.filter(function(x) { return x.grupo === ESTADO.grupoActivo; });
+        document.getElementById("resumenConteos").textContent = enGrupo.length + " artículos en el grupo";
+        return;
+      }
+
+      var fondoFac = obtenerFondoApartado(ESTADO.juegoActivo, ESTADO.grupoActivo, ESTADO.faccionActiva);
+      if (fondoFac) {
+        aplicarFondoPantalla(fondoFac, normalizarClaveCliente(ESTADO.faccionActiva));
+      }
+
+      indicador.textContent = facciones.length > 1
+        ? (ESTADO.grupoActivo + " › " + ESTADO.faccionActiva)
+        : (ESTADO.grupoActivo + (ESTADO.faccionActiva && ESTADO.faccionActiva !== ESTADO.grupoActivo ? (" › " + ESTADO.faccionActiva) : ""));
+      renderizar();
+    }
+
+    function renderGrupos(grupos) {
+      var cont = document.getElementById("listaGrupos");
+      limpiarNodo(cont);
+
+      for (var k = 0; k < grupos.length; k++) {
+        (function(info) {
+          var numFac = Object.keys(info.facciones).length;
+          var card = el("button", "group-card");
+          card.type = "button";
+          var bgG = obtenerFondoApartado(ESTADO.juegoActivo, info.nombre);
+          var imgG = crearImagenFondoCard(bgG, 0.58, ESTADO.juegoActivo !== "TODOS" ? ("juego:" + ESTADO.juegoActivo) : "inicio");
+          if (imgG) card.appendChild(imgG);
+
+          var topDiv = el("div");
+          topDiv.appendChild(el("div", "group-name", info.nombre));
+          var metaTxt = (numFac > 1 ? (numFac + " facciones • ") : "") + info.total + " kits" + (info.stocklist > 0 ? (" • " + info.stocklist + " Stocklist") : "");
+          topDiv.appendChild(el("div", "group-meta", metaTxt));
+          card.appendChild(topDiv);
+          card.appendChild(el("div", "group-meta", "Abrir →"));
+
+          card.addEventListener("click", function() {
+            ESTADO.grupoActivo = info.nombre;
+            ESTADO.faccionActiva = null;
+            ESTADO.limiteVisible = 180;
+            actualizarNavegacionCatalogo();
+          });
+          cont.appendChild(card);
+        })(grupos[k]);
+      }
+    }
+
+    function renderFaccionesDelGrupo(facciones) {
+      var cont = document.getElementById("listaFacciones");
+      limpiarNodo(cont);
+
+      for (var k = 0; k < facciones.length; k++) {
+        (function(infoFac) {
+          var nombreFac = infoFac.nombre;
+          var btn = el("button", "fac-chip" + (ESTADO.faccionActiva === nombreFac ? " active" : ""));
+          btn.type = "button";
+
+          var bgFac = obtenerFondoApartado(ESTADO.juegoActivo, ESTADO.grupoActivo, nombreFac);
+          if (bgFac) {
+            var imgFac = crearImagenFondoCard(bgFac, 0.58, normalizarClaveCliente(nombreFac));
+            if (imgFac) btn.appendChild(imgFac);
+          }
+
+          btn.appendChild(el("span", "", nombreFac));
+          var lblCnt = infoFac.total + " kits" + (infoFac.stocklist > 0 ? (" • " + infoFac.stocklist + " SL") : "");
+          btn.appendChild(el("span", "fac-count", lblCnt));
+          btn.addEventListener("click", function() {
+            ESTADO.faccionActiva = nombreFac;
+            ESTADO.limiteVisible = 180;
+            actualizarNavegacionCatalogo();
+          });
+          cont.appendChild(btn);
+        })(facciones[k]);
+      }
+    }
+
+    function filtrarCatalogo() {
+      var q = String(document.getElementById("buscador").value || "").trim().toLowerCase();
+      var base = obtenerItemsBaseJuego();
+      var res = [];
+
+      for (var i = 0; i < base.length; i++) {
+        var it = base[i];
+        if (!q) {
+          if (ESTADO.grupoActivo && it.grupo !== ESTADO.grupoActivo) continue;
+          if (ESTADO.faccionActiva && normalizarClaveCliente(it.faccion) !== normalizarClaveCliente(ESTADO.faccionActiva)) continue;
+        } else {
+          var blob = (it.nombre + " " + it.faccion + " " + it.grupo + " " + it.juego + " " + it.sku).toLowerCase();
+          if (blob.indexOf(q) === -1) continue;
+        }
+        res.push(it);
+      }
+      return ordenarItems(res);
+    }
+
+    function crearPlaceholderCard(faccion) {
+      var box = el("div", "placeholder-dt");
+      if (ESTADO.logoUrl) {
+        var miniLogo = el("img");
+        miniLogo.src = ESTADO.logoUrl;
+        miniLogo.alt = "DT Wargames";
+        box.appendChild(miniLogo);
+      } else {
+        box.appendChild(document.createTextNode("DT WARGAMES"));
+      }
+      box.appendChild(el("span", "", faccion));
+      return box;
+    }
+
+    function limpiarNombreKit(nombreRaw, faccionRaw) {
+      var n = String(nombreRaw || "").trim().replace(/\((español|espanol|spa|english|eng)\)/ig, "").trim();
+      var f = String(faccionRaw || "").trim();
+      var nLow = n.toLowerCase();
+      var fLow = f.toLowerCase();
+      if (fLow && nLow.indexOf(fLow + ":") === 0) {
+        n = n.slice(f.length + 1).trim();
+      } else if (nLow.indexOf(":") !== -1 && nLow.indexOf(":") < 32) {
+        n = n.slice(nLow.indexOf(":") + 1).trim();
+      }
+      var norm = normalizarClaveCliente(n);
+      var palabras = norm.split(" ").filter(function(p, idx, arr) {
+        if (!p) return false;
+        if (idx === arr.length - 1 && ["squad", "squads", "team", "teams", "pack", "set", "box", "kit"].indexOf(p) !== -1) {
+          return false;
+        }
+        return true;
+      });
+      var base = palabras.join(" ");
+      var arr = base.split(" ");
+      if (arr.length > 0) {
+        var ult = arr[arr.length - 1];
+        if (ult.length > 4 && ult.slice(-2) === "es") arr[arr.length - 1] = ult.slice(0, -2);
+        else if (ult.length > 3 && ult.slice(-1) === "s") arr[arr.length - 1] = ult.slice(0, -1);
+      }
+      return arr.join(" ").trim();
+    }
+
+    function extraerSkus(skuRaw) {
+      var partes = String(skuRaw || "").toUpperCase().split(/[\/,;|]+/);
+      var out = [];
+      for (var i = 0; i < partes.length; i++) {
+        var p = partes[i].trim();
+        if (p) out.push(p);
+      }
+      return out;
+    }
+
+    function normalizarNucleoUnidad(nombreRaw, faccionRaw) {
+      var base = limpiarNombreKit(nombreRaw, faccionRaw);
+      if (!base) return "";
+      var facWords = normalizarClaveCliente(faccionRaw || "").split(" ").filter(function(w) { return w.length >= 3; });
+      var partes = base.split(" ").filter(function(w) {
+        if (!w) return false;
+        if (facWords.indexOf(w) !== -1) return false;
+        return true;
+      });
+      var limpio = partes.join(" ").trim() || base;
+      var palabras = limpio.split(" ").map(function(p) {
+        if (p.length > 4 && p.slice(-2) === "es") return p.slice(0, -2);
+        if (p.length > 3 && (p.slice(-1) === "s" || p.slice(-1) === "z")) return p.slice(0, -1);
+        return p;
+      });
+      return palabras.join(" ").trim();
+    }
+
+    function esMismoKitEnMismaFaccion(a, b) {
+      var jA = normalizarClaveCliente(a.juego || "");
+      var jB = normalizarClaveCliente(b.juego || "");
+      if (jA !== jB) return false;
+
+      var fA = normalizarClaveCliente(a.faccion || "");
+      var fB = normalizarClaveCliente(b.faccion || "");
+      if (fA !== fB) return false;
+
+      var skusA = extraerSkus(a.sku);
+      var skusB = extraerSkus(b.sku);
+      for (var i = 0; i < skusA.length; i++) {
+        if (skusB.indexOf(skusA[i]) !== -1) return true;
+      }
+
+      var baseA = limpiarNombreKit(a.nombre, a.faccion);
+      var baseB = limpiarNombreKit(b.nombre, b.faccion);
+      var nucA = normalizarNucleoUnidad(a.nombre, a.faccion);
+      var nucB = normalizarNucleoUnidad(b.nombre, b.faccion);
+
+      if (baseA && baseB && baseA === baseB) return true;
+      if (nucA && nucB && nucA === nucB) return true;
+
+      var ambosStocklist = Boolean(a.esStocklist && b.esStocklist);
+      var pares = [[baseA, baseB], [nucA, nucB]];
+      for (var p = 0; p < pares.length; p++) {
+        var x = pares[p][0];
+        var y = pares[p][1];
+        if (!x || !y || x === y) continue;
+        var corto = x.length <= y.length ? x : y;
+        var largo = x.length <= y.length ? y : x;
+        if (corto.length >= 4) {
+          if (largo.indexOf(corto + " ") === 0) return true;
+          if (ambosStocklist && largo.indexOf(" " + corto) === largo.length - corto.length - 1) return true;
+        }
+      }
+
+      return false;
+    }
+
+    function fusionarEnItem(destino, fuente) {
+      if (!destino.img && fuente.img) {
+        destino.img = fuente.img;
+      }
+      if (fuente.esStocklist && !destino.esStocklist) {
+        destino.esStocklist = true;
+        destino.disp = "Stocklist";
+        destino.estado = "Disponible en Tienda";
+      }
+      if (Number(fuente.gtq || 0) > Number(destino.gtq || 0)) {
+        destino.gtq = Number(fuente.gtq || 0);
+      }
+      if (Number(fuente.usd || 0) > Number(destino.usd || 0)) {
+        destino.usd = Number(fuente.usd || 0);
+      }
+      var destTieneColon = String(destino.nombre || "").indexOf(":") !== -1;
+      var srcTieneColon = String(fuente.nombre || "").indexOf(":") !== -1;
+      if (destTieneColon && !srcTieneColon && fuente.nombre) {
+        destino.nombre = fuente.nombre;
+      }
+      var skusDest = extraerSkus(destino.sku);
+      var skusSrc = extraerSkus(fuente.sku);
+      for (var i = 0; i < skusSrc.length; i++) {
+        if (skusDest.indexOf(skusSrc[i]) === -1) {
+          skusDest.push(skusSrc[i]);
+        }
+      }
+      if (skusDest.length > 0) {
+        destino.sku = skusDest.join(" / ");
+      }
+    }
+
+    function deduplicarLista(lista) {
+      var unicos = [];
+      for (var i = 0; i < lista.length; i++) {
+        var it = lista[i];
+        var copia = {
+          id: it.id,
+          sku: it.sku,
+          hoja: it.hoja,
+          origen: it.origen,
+          juego: it.juego,
+          grupo: it.grupo,
+          faccion: it.faccion,
+          nombre: it.nombre,
+          usd: Number(it.usd || 0),
+          mult: Number(it.mult || 0),
+          gtq: Number(it.gtq || 0),
+          estado: it.estado,
+          disp: it.disp,
+          esStocklist: Boolean(it.esStocklist),
+          img: it.img || ""
+        };
+
+        var encontradoIdx = -1;
+        for (var j = 0; j < unicos.length; j++) {
+          if (esMismoKitEnMismaFaccion(unicos[j], copia)) {
+            encontradoIdx = j;
+            break;
+          }
+        }
+
+        if (encontradoIdx === -1) {
+          unicos.push(copia);
+        } else {
+          fusionarEnItem(unicos[encontradoIdx], copia);
+        }
+      }
+
+      var compactados = [];
+      for (var m = 0; m < unicos.length; m++) {
+        var cand = unicos[m];
+        var idxExist = -1;
+        for (var n = 0; n < compactados.length; n++) {
+          if (esMismoKitEnMismaFaccion(compactados[n], cand)) {
+            idxExist = n;
+            break;
+          }
+        }
+        if (idxExist === -1) {
+          compactados.push(cand);
+        } else {
+          fusionarEnItem(compactados[idxExist], cand);
+        }
+      }
+      return compactados;
+    }
+
+    function renderizar() {
+      var lista = deduplicarLista(filtrarCatalogo());
+      document.getElementById("resumenConteos").textContent = lista.length + " artículos";
+
+      var grid = document.getElementById("grillaProductos");
+      limpiarNodo(grid);
+
+      if (!lista.length) {
+        grid.appendChild(el("div", "empty-msg", "No hay artículos para mostrar con este filtro."));
+        return;
+      }
+
+      var limite = lista.length < ESTADO.limiteVisible ? lista.length : ESTADO.limiteVisible;
+      for (var i = 0; i < limite; i++) {
+        (function(it) {
+          var card = el("article", "card");
+          var imgWrap = el("div", "card-img");
+          var ph = crearPlaceholderCard(it.faccion);
+
+          if (it.img) {
+            var im = el("img");
+            im.src = it.img;
+            im.alt = it.nombre;
+            ph.style.display = "none";
+            im.addEventListener("error", function() {
+              im.style.display = "none";
+              ph.style.display = "block";
+            });
+            imgWrap.appendChild(im);
+            imgWrap.appendChild(ph);
+          } else {
+            imgWrap.appendChild(ph);
+          }
+          card.appendChild(imgWrap);
+
+          var body = el("div", "card-body");
+          var badges = el("div", "badges");
+          badges.appendChild(el("span", "badge b-game", it.juego));
+
+          var dLow = String(it.disp || "").toLowerCase();
+          if (it.esStocklist) {
+            badges.appendChild(el("span", "badge b-sl", "Stocklist Tienda"));
+          } else if (dLow.indexOf("online") !== -1) {
+            badges.appendChild(el("span", "badge b-oo", "Online Only"));
+          } else {
+            badges.appendChild(el("span", "badge b-reg", "Catálogo Regular"));
+          }
+          body.appendChild(badges);
+
+          body.appendChild(el("div", "card-title", it.nombre));
+          body.appendChild(el("div", "card-meta", it.faccion + " • SKU: " + it.sku));
+
+          var footer = el("div", "card-footer");
+          var priceDiv = el("div", "price", "Q" + Number(it.gtq || 0).toFixed(2));
+          priceDiv.appendChild(el("small", "", "USD $" + Number(it.usd || 0).toFixed(2)));
+          footer.appendChild(priceDiv);
+
+          var addBtn = el("button", "btn", "+ Cotizar");
+          addBtn.type = "button";
+          addBtn.addEventListener("click", function() {
+            agregarCarrito(it);
+          });
+          footer.appendChild(addBtn);
+
+          body.appendChild(footer);
+          card.appendChild(body);
+          grid.appendChild(card);
+        })(lista[i]);
+      }
+
+      if (lista.length > limite) {
+        var moreWrap = el("div", "more-wrap");
+        var btnMore = el("button", "btn-ghost", "Mostrar más (" + (lista.length - limite) + " restantes)");
+        btnMore.type = "button";
+        btnMore.addEventListener("click", function() {
+          ESTADO.limiteVisible += 180;
+          renderizar();
+        });
+        moreWrap.appendChild(btnMore);
+        grid.appendChild(moreWrap);
+      }
+    }
+
+    function agregarCarrito(item) {
+      if (!item) return;
+      if (!ESTADO.carrito[item.id]) {
+        ESTADO.carrito[item.id] = {
+          id: item.id,
+          nombre: item.nombre,
+          gtq: Number(item.gtq || 0),
+          usd: Number(item.usd || 0),
+          cantidad: 0
+        };
+      }
+      ESTADO.carrito[item.id].cantidad++;
+      actualizarContador();
+    }
+
+    function cambiarCant(id, delta) {
+      if (!ESTADO.carrito[id]) return;
+      ESTADO.carrito[id].cantidad += delta;
+      if (ESTADO.carrito[id].cantidad <= 0) delete ESTADO.carrito[id];
+      actualizarContador();
+      renderModalCarrito();
+    }
+
+    function actualizarContador() {
+      var keys = Object.keys(ESTADO.carrito);
+      var total = 0;
+      var monto = 0;
+      for (var i = 0; i < keys.length; i++) {
+        var it = ESTADO.carrito[keys[i]];
+        total += it.cantidad;
+        monto += (Number(it.gtq || 0) * Number(it.cantidad || 0));
+      }
+      var btnCot = document.getElementById("btnAbrirCot");
+      if (btnCot) {
+        if (total > 0) btnCot.classList.add("has-items");
+        else btnCot.classList.remove("has-items");
+      }
+      document.getElementById("contadorCarrito").textContent = total;
+      var subEl = document.getElementById("subtotalHeaderGtq");
+      if (subEl) subEl.textContent = "Q" + monto.toFixed(2);
+    }
+
+    function abrirCotizacion() {
+      renderModalCarrito();
+      document.getElementById("modalCot").classList.add("open");
+    }
+
+    function cerrarCotizacion() {
+      document.getElementById("modalCot").classList.remove("open");
+    }
+
+    function renderModalCarrito() {
+      var cont = document.getElementById("itemsCarrito");
+      limpiarNodo(cont);
+
+      var keys = Object.keys(ESTADO.carrito);
+      if (!keys.length) {
+        cont.appendChild(el("div", "empty-msg", "Tu cotización está vacía."));
+        document.getElementById("totalGtqModal").textContent = "Q0.00";
+        return;
+      }
+
+      var total = 0;
+      for (var i = 0; i < keys.length; i++) {
+        (function(it) {
+          var sub = it.gtq * it.cantidad;
+          total += sub;
+
+          var row = el("div", "cart-item");
+          var info = el("div");
+          info.appendChild(el("strong", "", it.nombre));
+          info.appendChild(document.createElement("br"));
+          info.appendChild(el("span", "card-meta", "Q" + it.gtq.toFixed(2) + " c/u"));
+          row.appendChild(info);
+
+          var qtyBox = el("div", "qty-box");
+          var btnMenos = el("button", "btn-ghost", "-");
+          btnMenos.type = "button";
+          btnMenos.addEventListener("click", function() { cambiarCant(it.id, -1); });
+
+          var btnMas = el("button", "btn-ghost", "+");
+          btnMas.type = "button";
+          btnMas.addEventListener("click", function() { cambiarCant(it.id, 1); });
+
+          var subEl = el("strong", "", "Q" + sub.toFixed(2));
+          subEl.style.minWidth = "74px";
+          subEl.style.textAlign = "right";
+
+          qtyBox.appendChild(btnMenos);
+          qtyBox.appendChild(el("span", "", String(it.cantidad)));
+          qtyBox.appendChild(btnMas);
+          qtyBox.appendChild(subEl);
+          row.appendChild(qtyBox);
+
+          cont.appendChild(row);
+        })(ESTADO.carrito[keys[i]]);
+      }
+      document.getElementById("totalGtqModal").textContent = "Q" + total.toFixed(2);
+    }
+
+    function payloadCotizacion() {
+      var keys = Object.keys(ESTADO.carrito);
+      var arr = [];
+      for (var i = 0; i < keys.length; i++) {
+        arr.push(ESTADO.carrito[keys[i]]);
+      }
+      return {
+        cliente: document.getElementById("cliNombre").value.trim(),
+        whatsapp: document.getElementById("cliWhatsapp").value.trim(),
+        notas: document.getElementById("cliNotas").value.trim(),
+        enviarCorreo: document.getElementById("cliCorreo").checked,
+        items: arr
+      };
+    }
+
+    function guardarHistorialSheet() {
+      var p = payloadCotizacion();
+      if (!p.items.length) return alert("Agrega al menos un producto.");
+      if (tieneApiConfigurada()) {
+        llamarApiPost(Object.assign({ action: "cotizacion" }, p), function(res) {
+          alert("Guardado en Historial con folio: " + (res && res.folio ? res.folio : "OK"));
+        }, function(err) {
+          alert("Error al guardar: " + err);
+        });
+      } else {
+        alert("Configura primero API_URL en index.html.");
+      }
+    }
+
+    function enviarWhatsApp() {
+      var p = payloadCotizacion();
+      if (!p.items.length) return alert("Agrega al menos un producto.");
+      if (tieneApiConfigurada()) {
+        llamarApiPost(Object.assign({ action: "cotizacion" }, p), function() {}, function() {});
+      }
+      var NL = String.fromCharCode(10);
+      var lineas = ["Hola *DT WARGAMES*, quisiera cotizar:"];
+      var total = 0;
+      for (var i = 0; i < p.items.length; i++) {
+        var it = p.items[i];
+        var sub = it.gtq * it.cantidad;
+        total += sub;
+        lineas.push("• " + it.cantidad + "x " + it.nombre + " — Q" + sub.toFixed(2));
+      }
+      lineas.push("*Total estimado: Q" + total.toFixed(2) + "*");
+      if (p.cliente) lineas.push("Cliente: " + p.cliente);
+      if (p.notas) lineas.push("Notas: " + p.notas);
+
+      var url = "https://wa.me/" + ESTADO.whatsapp + "?text=" + encodeURIComponent(lineas.join(NL));
+      window.open(url, "_blank");
+    }
+
+    init();
+  </script>
+</body>
+</html>
