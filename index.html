@@ -616,7 +616,7 @@
     });
 
     var API_URL = "https://script.google.com/macros/s/AKfycbxP_hKzcPOp3KGJBS0pbfNj4i2AnGZPCmdyRbVb-ztYMGUX7OcXYslSeyX-ulK-phebnA/exec";
-    var CACHE_KEY = "dt_wargames_catalogo_cache_v1";
+    var CACHE_KEY = "dt_wargames_catalogo_cache_v2";
 
     function tieneApiConfigurada() {
       return Boolean(API_URL && API_URL.indexOf("https://script.google.com/macros/s/") === 0 && API_URL.indexOf("/exec") !== -1);
@@ -880,6 +880,8 @@
         ESTADO.grupoActivo = null;
         ESTADO.faccionActiva = null;
         ESTADO.limiteVisible = 180;
+        var fondoJuego = ESTADO.juegoActivo !== "TODOS" ? obtenerFondoApartado(ESTADO.juegoActivo, "", "") : ESTADO.fondoInicioUrl;
+        aplicarBranding(fondoJuego, ESTADO.juegoActivo !== "TODOS" ? ("juego:" + ESTADO.juegoActivo) : "inicio");
         actualizarNavegacionCatalogo();
       });
       document.getElementById("buscador").addEventListener("input", onBuscarInput);
@@ -972,30 +974,30 @@
 
     function onDatosCargados(data) {
       try {
-      if (!data || !data.catalogo) {
-        onErrorCarga("No se encontraron filas en las pestañas del catálogo.");
-        return;
-      }
-      ESTADO.whatsapp = data.whatsapp || "50257458136";
-      ESTADO.logoUrl = data.logoUrl || "";
-      ESTADO.fondoInicioUrl = data.fondoInicioUrl || data.fondoUrl || "";
-      ESTADO.fondoUrl = data.fondoUrl || "";
-      ESTADO.fondosApartados = data.fondosApartados || {};
-      var rawCat = data.catalogo || [];
-      var prepCat = [];
-      for (var cIdx = 0; cIdx < rawCat.length; cIdx++) {
-        prepCat.push(normalizarApartadosCambios(rawCat[cIdx]));
-      }
-      ESTADO.juegos = data.juegos || [];
-      ESTADO.catalogo = deduplicarLista(prepCat);
+        if (!data || !data.catalogo) {
+          onErrorCarga("No se encontraron filas en las pestañas del catálogo.");
+          return;
+        }
+        ESTADO.whatsapp = data.whatsapp || "50257458136";
+        ESTADO.logoUrl = data.logoUrl || "";
+        ESTADO.fondoInicioUrl = data.fondoInicioUrl || data.fondoUrl || "";
+        ESTADO.fondoUrl = data.fondoUrl || "";
+        ESTADO.fondosApartados = data.fondosApartados || {};
+        var rawCat = data.catalogo || [];
+        var prepCat = [];
+        for (var cIdx = 0; cIdx < rawCat.length; cIdx++) {
+          prepCat.push(normalizarApartadosCambios(rawCat[cIdx]));
+        }
+        ESTADO.juegos = data.juegos || [];
+        ESTADO.catalogo = deduplicarLista(prepCat);
 
-      aplicarBranding(ESTADO.fondoInicioUrl, "inicio");
+        aplicarBranding(ESTADO.fondoInicioUrl, "inicio");
 
-      document.getElementById("subtituloEstado").textContent =
-        ESTADO.catalogo.length + " artículos disponibles • " + (data.totalStocklist || 0) + " en Stocklist de tienda";
+        document.getElementById("subtituloEstado").textContent =
+          ESTADO.catalogo.length + " artículos disponibles • " + (data.totalStocklist || 0) + " en Stocklist de tienda";
 
-      renderPortadaJuegos();
-      ajustarEspacioHeader();
+        renderPortadaJuegos();
+        ajustarEspacioHeader();
       } catch (errCarga) {
         onErrorCarga(errCarga && errCarga.message ? errCarga.message : String(errCarga));
       }
@@ -1016,7 +1018,7 @@
       document.getElementById("tituloJuegoActual").textContent =
         nombreJuego === "TODOS" ? "Todos los Juegos" : nombreJuego;
 
-      var fondoJuego = nombreJuego !== "TODOS" ? obtenerFondoApartado(nombreJuego, "") : ESTADO.fondoInicioUrl;
+      var fondoJuego = nombreJuego !== "TODOS" ? obtenerFondoApartado(nombreJuego, "", "") : ESTADO.fondoInicioUrl;
       aplicarBranding(fondoJuego, nombreJuego !== "TODOS" ? ("juego:" + nombreJuego) : "inicio");
 
       actualizarNavegacionCatalogo();
@@ -1075,7 +1077,7 @@
 
       var btnMain = el("button", "featured-card");
       btnMain.type = "button";
-      var bg40k = obtenerFondoApartado(juego40k.nombre, "");
+      var bg40k = obtenerFondoApartado(juego40k.nombre, "", "");
       var img40k = crearImagenFondoCard(bg40k, 0.65, "juego:" + juego40k.nombre);
       if (img40k) btnMain.appendChild(img40k);
 
@@ -1098,7 +1100,7 @@
         (function(g) {
           var card = el("button", "sec-game-card");
           card.type = "button";
-          var bgSec = obtenerFondoApartado(g.nombre, "");
+          var bgSec = obtenerFondoApartado(g.nombre, "", "");
           var imgSec = crearImagenFondoCard(bgSec, 0.68, "juego:" + g.nombre);
           if (imgSec) card.appendChild(imgSec);
 
@@ -1344,7 +1346,7 @@
           var numFac = Object.keys(info.facciones).length;
           var card = el("button", "group-card");
           card.type = "button";
-          var bgG = obtenerFondoApartado(ESTADO.juegoActivo, info.nombre);
+          var bgG = obtenerFondoApartado(ESTADO.juegoActivo, info.nombre, "");
           var imgG = crearImagenFondoCard(bgG, 0.58, ESTADO.juegoActivo !== "TODOS" ? ("juego:" + ESTADO.juegoActivo) : "inicio");
           if (imgG) card.appendChild(imgG);
 
@@ -1437,8 +1439,6 @@
       var fLow = f.toLowerCase();
       if (fLow && nLow.indexOf(fLow + ":") === 0) {
         n = n.slice(f.length + 1).trim();
-      } else if (nLow.indexOf(":") !== -1 && nLow.indexOf(":") < 32) {
-        n = n.slice(nLow.indexOf(":") + 1).trim();
       }
       var norm = normalizarClaveCliente(n);
       var palabras = norm.split(" ").filter(function(p, idx, arr) {
@@ -1468,24 +1468,6 @@
       return out;
     }
 
-    function normalizarNucleoUnidad(nombreRaw, faccionRaw) {
-      var base = limpiarNombreKit(nombreRaw, faccionRaw);
-      if (!base) return "";
-      var facWords = normalizarClaveCliente(faccionRaw || "").split(" ").filter(function(w) { return w.length >= 3; });
-      var partes = base.split(" ").filter(function(w) {
-        if (!w) return false;
-        if (facWords.indexOf(w) !== -1) return false;
-        return true;
-      });
-      var limpio = partes.join(" ").trim() || base;
-      var palabras = limpio.split(" ").map(function(p) {
-        if (p.length > 4 && p.slice(-2) === "es") return p.slice(0, -2);
-        if (p.length > 3 && (p.slice(-1) === "s" || p.slice(-1) === "z")) return p.slice(0, -1);
-        return p;
-      });
-      return palabras.join(" ").trim();
-    }
-
     function esMismoKitEnMismaFaccion(a, b) {
       var jA = normalizarClaveCliente(a.juego || "");
       var jB = normalizarClaveCliente(b.juego || "");
@@ -1499,28 +1481,6 @@
       var skusB = extraerSkus(b.sku);
       for (var i = 0; i < skusA.length; i++) {
         if (skusB.indexOf(skusA[i]) !== -1) return true;
-      }
-
-      var baseA = limpiarNombreKit(a.nombre, a.faccion);
-      var baseB = limpiarNombreKit(b.nombre, b.faccion);
-      var nucA = normalizarNucleoUnidad(a.nombre, a.faccion);
-      var nucB = normalizarNucleoUnidad(b.nombre, b.faccion);
-
-      if (baseA && baseB && baseA === baseB) return true;
-      if (nucA && nucB && nucA === nucB) return true;
-
-      var ambosStocklist = Boolean(a.esStocklist && b.esStocklist);
-      var pares = [[baseA, baseB], [nucA, nucB]];
-      for (var p = 0; p < pares.length; p++) {
-        var x = pares[p][0];
-        var y = pares[p][1];
-        if (!x || !y || x === y) continue;
-        var corto = x.length <= y.length ? x : y;
-        var largo = x.length <= y.length ? y : x;
-        if (corto.length >= 4) {
-          if (largo.indexOf(corto + " ") === 0) return true;
-          if (ambosStocklist && largo.indexOf(" " + corto) === largo.length - corto.length - 1) return true;
-        }
       }
 
       return false;
