@@ -616,6 +616,7 @@
     });
 
     var API_URL = "https://script.google.com/macros/s/AKfycbxP_hKzcPOp3KGJBS0pbfNj4i2AnGZPCmdyRbVb-ztYMGUX7OcXYslSeyX-ulK-phebnA/exec";
+    var CACHE_KEY = "dt_wargames_catalogo_cache_v1";
 
     function tieneApiConfigurada() {
       return Boolean(API_URL && API_URL.indexOf("https://script.google.com/macros/s/") === 0 && API_URL.indexOf("/exec") !== -1);
@@ -850,6 +851,26 @@
       }
     }
 
+    function leerCacheSesion() {
+      try {
+        if (!window.sessionStorage) return null;
+        var raw = window.sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.catalogo) && parsed.catalogo.length > 0) {
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function guardarCacheSesion(data) {
+      try {
+        if (!window.sessionStorage || !data) return;
+        window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
     function init() {
       ajustarEspacioHeader();
       window.addEventListener("resize", ajustarEspacioHeader);
@@ -876,9 +897,19 @@
       document.getElementById("btnEnviarWa").addEventListener("click", enviarWhatsApp);
       document.getElementById("btnGuardarHist").addEventListener("click", guardarHistorialSheet);
 
+      var cached = leerCacheSesion();
+      if (cached) {
+        onDatosCargados(cached);
+      }
+
       if (tieneApiConfigurada()) {
-        llamarApiGet({ action: "catalogo" }, onDatosCargados, onErrorCarga);
-      } else {
+        llamarApiGet({ action: "catalogo" }, function(fresh) {
+          guardarCacheSesion(fresh);
+          onDatosCargados(fresh);
+        }, function(err) {
+          if (!cached) onErrorCarga(err);
+        });
+      } else if (!cached) {
         document.getElementById("subtituloEstado").textContent = "Configura API_URL en index.html con tu URL /exec de Apps Script.";
       }
     }
@@ -1389,6 +1420,8 @@
         var miniLogo = el("img");
         miniLogo.src = ESTADO.logoUrl;
         miniLogo.alt = "DT Wargames";
+        miniLogo.loading = "lazy";
+        miniLogo.decoding = "async";
         box.appendChild(miniLogo);
       } else {
         box.appendChild(document.createTextNode("DT WARGAMES"));
@@ -1582,7 +1615,7 @@
     }
 
     function renderizar() {
-      var lista = deduplicarLista(filtrarCatalogo());
+      var lista = filtrarCatalogo();
       document.getElementById("resumenConteos").textContent = lista.length + " artículos";
 
       var grid = document.getElementById("grillaProductos");
@@ -1604,6 +1637,8 @@
             var im = el("img");
             im.src = it.img;
             im.alt = it.nombre;
+            im.loading = "lazy";
+            im.decoding = "async";
             ph.style.display = "none";
             im.addEventListener("error", function() {
               im.style.display = "none";
