@@ -616,7 +616,7 @@
     });
 
     var API_URL = "https://script.google.com/macros/s/AKfycbxP_hKzcPOp3KGJBS0pbfNj4i2AnGZPCmdyRbVb-ztYMGUX7OcXYslSeyX-ulK-phebnA/exec";
-    var CACHE_KEY = "dt_wargames_catalogo_cache_v2";
+    var CACHE_KEY = "dt_wargames_catalogo_cache_v3";
 
     function tieneApiConfigurada() {
       return Boolean(API_URL && API_URL.indexOf("https://script.google.com/macros/s/") === 0 && API_URL.indexOf("/exec") !== -1);
@@ -1432,42 +1432,6 @@
       return box;
     }
 
-    function limpiarNombreKit(nombreRaw, faccionRaw) {
-      var n = String(nombreRaw || "").trim().replace(/\((español|espanol|spa|english|eng)\)/ig, "").trim();
-      var f = String(faccionRaw || "").trim();
-      var nLow = n.toLowerCase();
-      var fLow = f.toLowerCase();
-      if (fLow && nLow.indexOf(fLow + ":") === 0) {
-        n = n.slice(f.length + 1).trim();
-      }
-      var norm = normalizarClaveCliente(n);
-      var palabras = norm.split(" ").filter(function(p, idx, arr) {
-        if (!p) return false;
-        if (idx === arr.length - 1 && ["squad", "squads", "team", "teams", "pack", "set", "box", "kit"].indexOf(p) !== -1) {
-          return false;
-        }
-        return true;
-      });
-      var base = palabras.join(" ");
-      var arr = base.split(" ");
-      if (arr.length > 0) {
-        var ult = arr[arr.length - 1];
-        if (ult.length > 4 && ult.slice(-2) === "es") arr[arr.length - 1] = ult.slice(0, -2);
-        else if (ult.length > 3 && ult.slice(-1) === "s") arr[arr.length - 1] = ult.slice(0, -1);
-      }
-      return arr.join(" ").trim();
-    }
-
-    function extraerSkus(skuRaw) {
-      var partes = String(skuRaw || "").toUpperCase().split(/[\/,;|]+/);
-      var out = [];
-      for (var i = 0; i < partes.length; i++) {
-        var p = partes[i].trim();
-        if (p) out.push(p);
-      }
-      return out;
-    }
-
     function esMismoKitEnMismaFaccion(a, b) {
       var jA = normalizarClaveCliente(a.juego || "");
       var jB = normalizarClaveCliente(b.juego || "");
@@ -1477,12 +1441,14 @@
       var fB = normalizarClaveCliente(b.faccion || "");
       if (fA !== fB) return false;
 
-      var skusA = extraerSkus(a.sku);
-      var skusB = extraerSkus(b.sku);
-      for (var i = 0; i < skusA.length; i++) {
-        if (skusB.indexOf(skusA[i]) !== -1) return true;
-      }
+      var skuA = String(a.sku || "").trim().toUpperCase();
+      var skuB = String(b.sku || "").trim().toUpperCase();
+      var nomA = normalizarClaveCliente(a.nombre || "");
+      var nomB = normalizarClaveCliente(b.nombre || "");
 
+      if (skuA && skuB && skuA === skuB && nomA && nomB && nomA === nomB) {
+        return true;
+      }
       return false;
     }
 
@@ -1500,21 +1466,6 @@
       }
       if (Number(fuente.usd || 0) > Number(destino.usd || 0)) {
         destino.usd = Number(fuente.usd || 0);
-      }
-      var destTieneColon = String(destino.nombre || "").indexOf(":") !== -1;
-      var srcTieneColon = String(fuente.nombre || "").indexOf(":") !== -1;
-      if (destTieneColon && !srcTieneColon && fuente.nombre) {
-        destino.nombre = fuente.nombre;
-      }
-      var skusDest = extraerSkus(destino.sku);
-      var skusSrc = extraerSkus(fuente.sku);
-      for (var i = 0; i < skusSrc.length; i++) {
-        if (skusDest.indexOf(skusSrc[i]) === -1) {
-          skusDest.push(skusSrc[i]);
-        }
-      }
-      if (skusDest.length > 0) {
-        destino.sku = skusDest.join(" / ");
       }
     }
 
@@ -1554,24 +1505,7 @@
           fusionarEnItem(unicos[encontradoIdx], copia);
         }
       }
-
-      var compactados = [];
-      for (var m = 0; m < unicos.length; m++) {
-        var cand = unicos[m];
-        var idxExist = -1;
-        for (var n = 0; n < compactados.length; n++) {
-          if (esMismoKitEnMismaFaccion(compactados[n], cand)) {
-            idxExist = n;
-            break;
-          }
-        }
-        if (idxExist === -1) {
-          compactados.push(cand);
-        } else {
-          fusionarEnItem(compactados[idxExist], cand);
-        }
-      }
-      return compactados;
+      return unicos;
     }
 
     function renderizar() {
